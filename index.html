@@ -179,6 +179,10 @@
     .card:hover .art img { transform: scale(1.06); }
     .card h3 { font-size: 22px; margin-bottom: 8px; }
     .card p { color: var(--muted); font-size: 15px; }
+    .card .milestone { margin-top: 12px; }
+    .card .milestone strong { color: var(--cyan); }
+    .card .milestone span { font-size: 13px; }
+    #simpatico { scroll-margin-top: 92px; }
     .card .bottom { margin-top: auto; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .card .button { margin: 0; padding: 12px 18px; font-size: 15px; }
     .price { font-size: 26px; font-weight: 900; color: var(--accent, var(--purple)); text-shadow: 0 0 18px color-mix(in srgb, var(--accent, var(--purple)) 60%, transparent); }
@@ -480,6 +484,7 @@
       <a href="#services">Services</a>
       <a href="#commissions">Commissions</a>
       <a href="#trailers" class="hide-sm">Trailer</a>
+      <a href="#about" class="hide-sm">About</a>
       <a href="#contact" class="hide-sm">Contact</a>
       <a class="nav-cta" href="https://discord.gg/S8bdA6CJUC" target="_blank" rel="noopener">Discord</a>
     </div>
@@ -504,7 +509,7 @@
     <div class="stats">
       <div class="stat"><b>4</b>Discord bots</div>
       <div class="stat"><b>2</b>Games</div>
-      <div class="stat"><b>1</b>Music app</div>
+      <div class="stat"><b>10K+</b>Simpatico APK downloads</div>
       <div class="stat"><b>2</b>YouTube channels</div>
     </div>
   </header>
@@ -601,11 +606,12 @@
 
     <h3 class="subhead group-head reveal" id="p-apps">📱 Apps &amp; Servers</h3>
     <div class="grid g">
-      <article class="card redc reveal">
-        <span class="status">NEW · ANDROID APP</span>
+      <article class="card redc reveal" id="simpatico">
+        <span class="status">MILESTONE · ANDROID APP</span>
         <div class="art"><img src="img/simpatico.jpg" alt="Simpatico music app icon" loading="lazy"></div>
         <h3>Simpatico</h3>
         <p>A free music app. Stream 600,000+ free songs, search any artist with previews, build playlists, and keep listening across the whole app.</p>
+        <p class="milestone"><strong>10,324 GitHub APK downloads</strong><br><span>Version 1.0.1 · December 4, 2026</span></p>
         <div class="cmds"><span class="cmd">Browse</span><span class="cmd">Search</span><span class="cmd">Playlists</span></div>
         <div class="bottom"><span class="mono free">FREE · ANDROID</span><a class="button" href="https://github.com/liljrock888-gif/timid-studio/releases/download/simpatico-v1.0.1/Simpatico-1.0.1.apk" rel="noopener">Download APK</a></div>
       </article>
@@ -813,7 +819,7 @@
         <div class="eyebrow">// 07_ABOUT</div>
         <h2 class="section-title">Small name. <span class="grad">Big worlds.</span></h2>
         <p>Timid Studio is an independent creative studio where ideas turn into playable worlds, useful tools and new digital experiences.</p>
-        <p>We make things for online communities: games you can jump into from your browser, Discord bots that keep servers lively, and experiments we can't talk about yet.</p>
+        <p><strong>I’m Josh</strong>, the creator behind Timid Studio. I build browser games, Android apps, and Discord bots for online communities. This portfolio brings together projects like Thornwake, Simpatico, and QuizQuest.</p>
         <div class="values">
           <span class="chip">🎮 Games</span><span class="chip">🤖 Discord bots</span><span class="chip">📱 Apps</span><span class="chip">✨ Experiments</span>
         </div>
