@@ -509,7 +509,7 @@
     <div class="stats">
       <div class="stat"><b>5</b>Discord bots</div>
       <div class="stat"><b>2</b>Games</div>
-      <div class="stat"><b>10K+</b>Simpatico APK downloads</div>
+      <div class="stat"><b data-simpatico-count="">18,185</b>Simpatico APK downloads<small data-simpatico-date style="display:block">Verified Dec 19, 2026</small></div>
       <div class="stat"><b>2</b>YouTube channels</div>
     </div>
   </header>
@@ -619,7 +619,7 @@
         <div class="art"><img src="img/simpatico.jpg" alt="Simpatico music app icon" loading="lazy"></div>
         <h3>Simpatico</h3>
         <p>A free music app. Stream 600,000+ free songs, search any artist with previews, build playlists, and keep listening across the whole app.</p>
-        <p class="milestone"><strong>10,324 GitHub APK downloads</strong><br><span>Version 1.0.1 · December 4, 2026</span></p>
+        <p class="milestone"><strong data-simpatico-count=" GitHub APK downloads">18,185 GitHub APK downloads</strong><br><span>Version 1.0.1 · <span data-simpatico-date>Verified Dec 19, 2026</span></span><br><span>Up from 10,324 on Dec 4, 2026</span></p>
         <div class="cmds"><span class="cmd">Browse</span><span class="cmd">Search</span><span class="cmd">Playlists</span></div>
         <div class="bottom"><span class="mono free">FREE · ANDROID</span><a class="button" href="https://github.com/liljrock888-gif/timid-studio/releases/download/simpatico-v1.0.1/Simpatico-1.0.1.apk" rel="noopener">Download APK</a></div>
       </article>
@@ -905,6 +905,131 @@
       entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
     }, { threshold: 0.12 }) : null;
     document.querySelectorAll(".reveal").forEach((el) => io ? io.observe(el) : el.classList.add("in"));
+
+    // Simpatico v1.0.1 APK downloads (one request updates both displays).
+    (() => {
+      const API = "https://api.github.com/repos/liljrock888-gif/timid-studio/releases/tags/simpatico-v1.0.1";
+      const ASSET = "Simpatico-1.0.1.apk";
+      const KEY = "timid:simpatico:v1.0.1:downloads:v1";
+      const REFRESH = 15 * 60 * 1000;
+      const RATE_BACKOFF = 60 * 60 * 1000;
+      const FALLBACK = 18185;
+      const FALLBACK_DATE = "Verified Dec 19, 2026";
+      const number = new Intl.NumberFormat("en-US");
+      const date = new Intl.DateTimeFormat("en-US", {
+        year: "numeric", month: "short", day: "numeric", timeZone: "UTC"
+      });
+      const counts = document.querySelectorAll("[data-simpatico-count]");
+      const dates = document.querySelectorAll("[data-simpatico-date]");
+      let state = { sample: null, nextAttemptAt: 0 };
+      let timer, busy = false;
+
+      function readCache() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY));
+          if (!saved || typeof saved !== "object") return;
+          const s = saved.sample;
+          if (s && Number.isSafeInteger(s.count) && s.count >= 0 &&
+              Number.isFinite(s.checkedAt) && s.checkedAt > 0 &&
+              s.checkedAt <= Date.now() &&
+              (!state.sample || s.checkedAt > state.sample.checkedAt)) {
+            state.sample = s;
+          }
+          if (Number.isFinite(saved.nextAttemptAt) && saved.nextAttemptAt >= 0) {
+            state.nextAttemptAt = Math.max(state.nextAttemptAt, saved.nextAttemptAt);
+          }
+        } catch { /* Storage may be disabled or contain invalid data. */ }
+      }
+
+      function saveCache() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); }
+        catch { /* The in-memory cache still works for this page. */ }
+      }
+
+      function render(cached) {
+        const s = state.sample;
+        const count = number.format(s ? s.count : FALLBACK);
+        const label = s ? `${cached ? "Cached" : "Checked"} ${date.format(s.checkedAt)}` : FALLBACK_DATE;
+        counts.forEach(el => { el.textContent = count + el.dataset.simpaticoCount; });
+        dates.forEach(el => {
+          el.textContent = label;
+          el.title = s ? `GitHub API checked at ${new Date(s.checkedAt).toISOString()}` :
+            "Last verified fallback: December 19, 2026";
+        });
+      }
+
+      function retryDelay(response) {
+        const now = Date.now();
+        let delay = (response.status === 403 || response.status === 429) ? RATE_BACKOFF : REFRESH;
+        const retry = response.headers.get("Retry-After");
+        if (retry) {
+          const seconds = /^\d+$/.test(retry.trim()) ? Number(retry) * 1000 : Date.parse(retry) - now;
+          if (Number.isFinite(seconds)) delay = Math.max(delay, seconds);
+        }
+        if (response.headers.get("X-RateLimit-Remaining") === "0") {
+          const reset = Number(response.headers.get("X-RateLimit-Reset")) * 1000;
+          if (Number.isFinite(reset)) delay = Math.max(delay, reset - now + 1000);
+        }
+        return delay;
+      }
+
+      function schedule() {
+        clearTimeout(timer);
+        if (document.visibilityState === "hidden") return;
+        timer = setTimeout(refresh, Math.min(2147483647,
+          Math.max(1000, state.nextAttemptAt - Date.now())));
+      }
+
+      async function refresh() {
+        if (busy || document.visibilityState === "hidden") return;
+        const previous = state.sample;
+        readCache();
+        if (state.sample !== previous) render(true);
+        if (Date.now() < state.nextAttemptAt) { schedule(); return; }
+        busy = true;
+        // Persist a provisional cooldown so reloading cannot hammer the API.
+        state.nextAttemptAt = Date.now() + REFRESH;
+        saveCache();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+          const response = await fetch(API, {
+            headers: { Accept: "application/vnd.github+json" },
+            cache: "no-store", signal: controller.signal
+          });
+          if (!response.ok) {
+            state.nextAttemptAt = Date.now() + retryDelay(response);
+            throw new Error(`GitHub API: ${response.status}`);
+          }
+          const release = await response.json();
+          const asset = release.tag_name === "simpatico-v1.0.1" &&
+            Array.isArray(release.assets) && release.assets.find(a => a.name === ASSET);
+          if (!asset || !Number.isSafeInteger(asset.download_count) || asset.download_count < 0) {
+            throw new Error("Invalid or missing Simpatico APK download count");
+          }
+          state.sample = { count: asset.download_count, checkedAt: Date.now() };
+          state.nextAttemptAt = Date.now() + REFRESH;
+          render(false);
+        } catch {
+          // Keep the last successful count, or the dated HTML fallback.
+          state.nextAttemptAt = Math.max(state.nextAttemptAt, Date.now() + REFRESH);
+          render(true);
+        } finally {
+          clearTimeout(timeout);
+          busy = false;
+          saveCache();
+          schedule();
+        }
+      }
+
+      readCache();
+      render(true);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") clearTimeout(timer);
+        else refresh();
+      });
+      refresh();
+    })();
   </script>
 </body>
 </html>
